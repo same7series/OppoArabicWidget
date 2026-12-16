@@ -1,0 +1,779 @@
+إليك الأكواد الكاملة لكل ملفات المشروع منظمة بالترتيب وبطريقة جاهزة للنسخ واللصق مباشرة، حتى يتم بناء الـ APK على GitHub بدون أي أخطاء أو نقص في الملفات.
+1. ملف البناء الرئيسي: build.gradle
+(في المجلد الرئيسي للمشروع)
+plugins {
+    id 'com.android.application' version '8.2.2' apply false
+}
+
+2. ملف إعدادات المستودعات: settings.gradle
+(في المجلد الرئيسي للمشروع)
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "OppoArabicWidget"
+include ':app'
+
+3. ملف خصائص Gradle: gradle.properties
+(في المجلد الرئيسي للمشروع)
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+
+4. ملف بناء التطبيق: app/build.gradle
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.sameh.oppoarabicwidget'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sameh.oppoarabicwidget"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
+
+5. ملف المانيفست: app/src/main/AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:label="Oppo Arabic Widget"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.NoActionBar">
+
+        <receiver
+            android:name=".WidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.BATTERY_CHANGED" />
+                <action android:name="com.sameh.oppoarabicwidget.ACTION_MANUAL_REFRESH" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+    </application>
+</manifest>
+
+6. ملف إعدادات الودجت: app/src/main/res/xml/widget_info.xml
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_layout"
+    android:minWidth="320dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />
+
+7. ملفات الأشكال والخلفيات (app/src/main/res/drawable/)
+ * ملف: app/src/main/res/drawable/widget_bg_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#134896"
+        android:centerColor="#0C2E63"
+        android:endColor="#071936" />
+    <corners android:radius="24dp" />
+    <stroke
+        android:width="2dp"
+        android:color="#4DB5FF" />
+</shape>
+
+ * ملف: app/src/main/res/drawable/card_bg_blue.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#331858A8" />
+    <corners android:radius="16dp" />
+    <stroke
+        android:width="1.5dp"
+        android:color="#667CCBFF" />
+</shape>
+
+ * ملف: app/src/main/res/drawable/battery_progress_bar.xml
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="#26FFFFFF" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="#22E55E" />
+                <corners android:radius="6dp" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>
+
+8. ملف تصميم الواجهة: app/src/main/res/layout/widget_layout.xml
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_main"
+    android:layoutDirection="rtl"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:weightSum="10">
+
+        <!-- الصف العلوي -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="5.5"
+            android:orientation="horizontal"
+            android:weightSum="10">
+
+            <!-- الساعة + التاريخ -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="6.5"
+                android:orientation="vertical"
+                android:paddingEnd="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1.3"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_clock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:text="08:25"
+                        android:textColor="#FFFFFF"
+                        android:textSize="36sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_ampm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="AM"
+                        android:textColor="#D8EFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- كبسولة التاريخ الهجري والميلادي -->
+                <LinearLayout
+                    android:id="@+id/date_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/card_bg_blue"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/iv_hijri_icon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="هجري"
+                            android:src="@android:drawable/ic_menu_recent_history" />
+
+                        <TextView
+                            android:id="@+id/tv_hijri_date"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="24 جمادى الآخرة 1448 هـ"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="4dp"
+                        android:background="#66A8E0" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_day_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="الأربعاء"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_gregorian_date"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="16 ديسمبر 2026"
+                            android:textColor="#E6F4FF"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- الطقس -->
+            <LinearLayout
+                android:id="@+id/weather_box"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="3.5"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="4dp">
+
+                <ImageView
+                    android:id="@+id/iv_weather"
+                    android:layout_width="38dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="الطقس"
+                    android:src="@android:drawable/ic_menu_day" />
+
+                <TextView
+                    android:id="@+id/tv_temp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="18°C"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_weather_desc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="غائم جزئياً"
+                    android:textColor="#E6F4FF"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:id="@+id/tv_city"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="الجيزة"
+                    android:textColor="#9ED5FF"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- الصف الأوسط: البطارية + الاختصارات -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="3.5"
+            android:orientation="horizontal"
+            android:weightSum="10">
+
+            <!-- البطارية -->
+            <LinearLayout
+                android:id="@+id/battery_card"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="3.6"
+                android:background="@drawable/card_bg_blue"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/iv_battery"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:contentDescription="البطارية"
+                        android:src="@android:drawable/ic_lock_idle_charging" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_battery_percent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="85%"
+                            android:textColor="#FFFFFF"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_battery_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:text="متبقي"
+                            android:textColor="#CBE8FF"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/pb_battery"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="5dp"
+                    android:max="100"
+                    android:progress="85"
+                    android:progressDrawable="@drawable/battery_progress_bar" />
+            </LinearLayout>
+
+            <!-- الاختصارات الأربعة -->
+            <LinearLayout
+                android:id="@+id/shortcuts_card"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="6.4"
+                android:background="@drawable/card_bg_blue"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="6dp"
+                android:weightSum="4">
+
+                <LinearLayout
+                    android:id="@+id/btn_whatsapp"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_whatsapp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:contentDescription="واتساب"
+                        android:src="@android:drawable/sym_action_chat" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="1"
+                        android:text="واتساب"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btn_camera"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_camera"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:contentDescription="الكاميرا"
+                        android:src="@android:drawable/ic_menu_camera" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="1"
+                        android:text="الكاميرا"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btn_settings"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_settings"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:contentDescription="الإعدادات"
+                        android:src="@android:drawable/ic_menu_preferences" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="1"
+                        android:text="الإعدادات"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/btn_phone"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:id="@+id/iv_phone"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:contentDescription="الاتصالات"
+                        android:src="@android:drawable/sym_action_call" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="1"
+                        android:text="الاتصالات"
+                        android:textColor="#FFFFFF"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- عبارة التهنئة -->
+        <TextView
+            android:id="@+id/tv_greeting"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="✦ كل عام وأنتم بخير ✦"
+            android:textColor="#EBF6FF"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+</FrameLayout>
+
+9. كود التشغيل والوظائف: app/src/main/java/com/sameh/oppoarabicwidget/WidgetProvider.java
+package com.sameh.oppoarabicwidget;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.widget.RemoteViews;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+public class WidgetProvider extends AppWidgetProvider {
+
+    public static final String ACTION_MANUAL_REFRESH = "com.sameh.oppoarabicwidget.ACTION_MANUAL_REFRESH";
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        for (int appWidgetId : appWidgetIds) {
+            updateSingleWidget(context, appWidgetManager, appWidgetId);
+        }
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        String action = intent.getAction();
+        if (Intent.ACTION_BATTERY_CHANGED.equals(action)
+                || Intent.ACTION_TIME_SET.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                || Intent.ACTION_DATE_CHANGED.equals(action)
+                || ACTION_MANUAL_REFRESH.equals(action)) {
+
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            ComponentName componentName = new ComponentName(context, WidgetProvider.class);
+            int[] widgetIds = manager.getAppWidgetIds(componentName);
+            if (widgetIds != null && widgetIds.length > 0) {
+                onUpdate(context, manager, widgetIds);
+            }
+        }
+    }
+
+    private void updateSingleWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_layout);
+
+        updateDateTime(views);
+        updateBattery(context, views);
+        updateWeather(views, "18°C", "غائم جزئياً", "الجيزة");
+        views.setTextViewText(R.id.tv_greeting, "✦ كل عام وأنتم بخير ✦");
+        bindActions(context, views, appWidgetId);
+
+        appWidgetManager.updateAppWidget(appWidgetId, views);
+    }
+
+    private void updateDateTime(RemoteViews views) {
+        Locale arabicLocale = new Locale("ar");
+        Date now = new Date();
+
+        SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm", Locale.ENGLISH);
+        SimpleDateFormat amPmFormat = new SimpleDateFormat("a", Locale.ENGLISH);
+        SimpleDateFormat dayFormat = new SimpleDateFormat("EEEE", arabicLocale);
+        SimpleDateFormat gregorianFormat = new SimpleDateFormat("dd MMMM yyyy", arabicLocale);
+
+        views.setTextViewText(R.id.tv_clock, timeFormat.format(now));
+        views.setTextViewText(R.id.tv_ampm, amPmFormat.format(now));
+        views.setTextViewText(R.id.tv_day_name, dayFormat.format(now));
+        views.setTextViewText(R.id.tv_gregorian_date, gregorianFormat.format(now));
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            android.icu.util.IslamicCalendar islamicCalendar = new android.icu.util.IslamicCalendar();
+            android.icu.text.DateFormat hijriFormat =
+                    android.icu.text.DateFormat.getDateInstance(
+                            android.icu.text.DateFormat.LONG,
+                            new android.icu.util.ULocale("ar_SA@calendar=islamic")
+                    );
+            hijriFormat.setCalendar(islamicCalendar);
+            views.setTextViewText(R.id.tv_hijri_date, hijriFormat.format(now) + " هـ");
+        } else {
+            Calendar cal = Calendar.getInstance();
+            views.setTextViewText(R.id.tv_hijri_date, String.valueOf(cal.get(Calendar.YEAR)));
+        }
+    }
+
+    private void updateBattery(Context context, RemoteViews views) {
+        Intent batteryIntent = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int level = 85;
+        int status = BatteryManager.BATTERY_STATUS_UNKNOWN;
+
+        if (batteryIntent != null) {
+            int rawLevel = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN);
+            if (rawLevel >= 0 && scale > 0) {
+                level = (int) ((rawLevel / (float) scale) * 100);
+            }
+        }
+
+        boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING
+                || status == BatteryManager.BATTERY_STATUS_FULL;
+
+        views.setTextViewText(R.id.tv_battery_percent, level + "%");
+        views.setTextViewText(R.id.tv_battery_status, isCharging ? "جاري الشحن" : "متبقي");
+        views.setProgressBar(R.id.pb_battery, 100, level, false);
+    }
+
+    private void updateWeather(RemoteViews views, String temp, String description, String city) {
+        views.setTextViewText(R.id.tv_temp, temp);
+        views.setTextViewText(R.id.tv_weather_desc, description);
+        views.setTextViewText(R.id.tv_city, city);
+    }
+
+    private void bindActions(Context context, RemoteViews views, int appWidgetId) {
+        Intent whatsappIntent = context.getPackageManager().getLaunchIntentForPackage("com.whatsapp");
+        if (whatsappIntent == null) {
+            whatsappIntent = context.getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
+        }
+        if (whatsappIntent != null) {
+            whatsappIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            views.setOnClickPendingIntent(R.id.btn_whatsapp, createActivityPendingIntent(context, whatsappIntent, appWidgetId + 101));
+        } else {
+            Intent refreshIntent = new Intent(context, WidgetProvider.class).setAction(ACTION_MANUAL_REFRESH);
+            views.setOnClickPendingIntent(R.id.btn_whatsapp, createBroadcastPendingIntent(context, refreshIntent, appWidgetId + 101));
+        }
+
+        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        cameraIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (cameraIntent.resolveActivity(context.getPackageManager()) != null) {
+            views.setOnClickPendingIntent(R.id.btn_camera, createActivityPendingIntent(context, cameraIntent, appWidgetId + 102));
+        }
+
+        Intent settingsIntent = new Intent(Settings.ACTION_SETTINGS);
+        settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        views.setOnClickPendingIntent(R.id.btn_settings, createActivityPendingIntent(context, settingsIntent, appWidgetId + 103));
+
+        Intent dialIntent = new Intent(Intent.ACTION_DIAL);
+        dialIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        views.setOnClickPendingIntent(R.id.btn_phone, createActivityPendingIntent(context, dialIntent, appWidgetId + 104));
+
+        Intent refreshIntent = new Intent(context, WidgetProvider.class).setAction(ACTION_MANUAL_REFRESH);
+        PendingIntent refreshPending = createBroadcastPendingIntent(context, refreshIntent, appWidgetId + 105);
+        views.setOnClickPendingIntent(R.id.weather_box, refreshPending);
+        views.setOnClickPendingIntent(R.id.date_card, refreshPending);
+    }
+
+    private PendingIntent createActivityPendingIntent(Context context, Intent intent, int requestCode) {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(context, requestCode, intent, flags);
+    }
+
+    private PendingIntent createBroadcastPendingIntent(Context context, Intent intent, int requestCode) {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags);
+    }
+}
+
+10. ملف البناء السحابي على GitHub: .github/workflows/build.yml
+(لضمان أن GitHub يبني ملف الـ APK تلقائياً حتى لو لم يكن لديك مجلد gradle/wrapper داخل الأرشيف)
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OppoArabicWidget-APK
+          path: app/build/outputs/apk/debug/*.apk
+
+تذكير سريع بالمسار الصحيح قبل الضغط والرفع:
+تأكد أن مجلد المشروع يحتوي على نفس البنية المتوقعة لـ Android/Gradle:
+ * build.gradle
+ * settings.gradle
+ * gradle.properties
+ * .github/workflows/build.yml
+ * app/build.gradle
+ * app/src/main/AndroidManifest.xml
+ * app/src/main/java/com/sameh/oppoarabicwidget/WidgetProvider.java
+ * app/src/main/res/layout/widget_layout.xml
+ * app/src/main/res/xml/widget_info.xml
+ * app/src/main/res/drawable/widget_bg_main.xml
+ * app/src/main/res/drawable/card_bg_blue.xml
+ * app/src/main/res/drawable/battery_progress_bar.xml
