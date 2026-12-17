@@ -27,7 +27,7 @@ jobs:
 
       - name: فك ملفات المشروع
         run: |
-          unzip -o OppoArabicWidget_CloudBuild.zip -d project
+          unzip -o 'OppoArabicWidget_CloudBuild(1).zip' -d project
           cp -a project/OppoArabicWidget/. .
 
       - name: بناء التطبيق
